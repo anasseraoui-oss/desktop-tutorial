@@ -1,4 +1,4 @@
-# TPs Machine Learning : KNN (Iris), Régression linéaire (Airbnb NYC), Kohonen SOM, Régression logistique
+# TPs Machine Learning : KNN (Iris), Régression linéaire (Airbnb NYC), Kohonen SOM, Régression logistique, KNN/SVM + scalers + ACP
 
 | TP | Notebook | Résultat principal |
 |----|----------|--------------------|
@@ -6,6 +6,7 @@
 | TP2 : régression linéaire, prix Airbnb à Brooklyn | [`tp2_regression_lineaire/TP2_Regression_Lineaire.ipynb`](tp2_regression_lineaire/TP2_Regression_Lineaire.ipynb) | Régression simple : a = 0.00068, b = 4.55 (≈ 95 $) ; régression multiple : MAE = 62.85 $, RMSE = 155.53 $ |
 | TP3 : cartes de Kohonen (SOM), exécuté dans Anaconda + Jupyter sous Docker | [`tp3_kohonen_som/notebooks/TP3_Kohonen_SOM.ipynb`](tp3_kohonen_som/notebooks/TP3_Kohonen_SOM.ipynb) ([README](tp3_kohonen_som/README.md)) | Carte 15×15 entraînée ; erreur de quantification = **0.2126** |
 | TP4 : régression logistique, cancer du sein (Kaggle), Anaconda + Jupyter sous Docker | [`tp4_regression_logistique/notebooks/TP4_Regression_Logistique.ipynb`](tp4_regression_logistique/notebooks/TP4_Regression_Logistique.ipynb) ([README](tp4_regression_logistique/README.md)) | Exactitude sur le test = **0.965**, AUC = **0.996** |
+| TP5 : KNN et SVM, MinMax / Standard / Robust, ACP, données diabète et cancer (Anaconda + Jupyter sous Docker) | [`tp5_knn_svm_scalers_acp/notebooks/TP5_KNN_SVM_Scalers_ACP.ipynb`](tp5_knn_svm_scalers_acp/notebooks/TP5_KNN_SVM_Scalers_ACP.ipynb) ([README](tp5_knn_svm_scalers_acp/README.md)) | Meilleur modèle : SVM + MinMax. Cancer : CV 0.980, test 0.974. Diabète : CV 0.788 |
 
 Chaque dossier contient aussi l'export HTML du notebook exécuté.
 
