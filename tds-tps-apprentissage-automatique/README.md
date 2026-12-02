@@ -16,6 +16,8 @@ Le rapport final rassemble l'ensemble : [`rapport_final/Rapport_Final_TDs_TPs.pd
 | TP 3 : diagnostic du cancer du sein | [`tp3_diagnostic_cancer_sein`](tp3_diagnostic_cancer_sein/TP3_Diagnostic_Cancer_Sein.ipynb) | Régression logistique : 96,5 % (AUC 0,996) ; SVM NumPy : 98,2 % |
 | TP 4 : k-means et ACP (non supervisé) | [`tp4_kmeans_acp`](tp4_kmeans_acp/TP4_KMeans_ACP_Diabete.ipynb) | ≈ 70 % d'accord avec le diagnostic sans étiquette (MinMax, ACP + k-means) |
 | TP 5 : réseau de neurones MLP | [`tp5_rna_mlp`](tp5_rna_mlp/TP5_RNA_MLP_Diabete.ipynb) | MLP : 77,0 % en CV 10 plis, AUC ≈ 0,80 ; rétropropagation réécrite en NumPy |
+| TP 6 : cartes de Kohonen (SOM) et ACP | [`tp6_som_kohonen`](tp6_som_kohonen/TP6_SOM_Kohonen_Diabete.ipynb) | SOM NumPy : carte 8×8 étiquetée 72 % ; carte 1×2 (deux groupes) : rappel des diabétiques 0,70 |
+| TP 7 : CNN, images histopathologiques | [`tp7_cnn_histopathologie`](tp7_cnn_histopathologie/TP7_CNN_Cancer_Sein_Histopathologie.ipynb) | %%TP7%% |
 
 ## Reproduire
 
@@ -31,6 +33,10 @@ python3 outils/tex_vers_docx.py                      # version Word
 
 Données : `data/diabetes.csv` (Pima Indians Diabetes, Kaggle) et `data/breast_cancer_wisconsin.csv`
 (Breast Cancer Wisconsin Diagnostic, Kaggle). Iris est chargé avec `sklearn.datasets.load_iris`.
+Les images du TP 7 (*Breast Histopathology Images*, Kaggle) sont téléchargées par le notebook : depuis Kaggle si
+un compte est configuré (`kagglehub`), sinon depuis un miroir public CC0 du même jeu sur Hugging Face (échantillon
+de 27 700 patchs, ≈ 170 Mo, dans `data/histopathologie/`, non versionné). Le TP 7 demande aussi
+`tensorflow` et `pyarrow`.
 
 ## Remarques
 

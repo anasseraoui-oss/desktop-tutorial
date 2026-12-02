@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const racine = path.resolve(process.argv[2] || '..');
-const dossiers = fs.readdirSync(racine).filter(d => /^(td|tp)\d/.test(d)).sort();
+const filtre = new RegExp(process.argv[3] || '^(td|tp)\\d');
+const dossiers = fs.readdirSync(racine).filter(d => /^(td|tp)\d/.test(d) && filtre.test(d)).sort();
 
 (async () => {
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;

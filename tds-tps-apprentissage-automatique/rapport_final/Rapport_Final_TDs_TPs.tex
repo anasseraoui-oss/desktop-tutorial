@@ -90,8 +90,8 @@
 {\Large\color{gray!80!black} Rapport des travaux dirigés et des travaux pratiques\par}
 \vspace{0.3cm}
 {\large\color{gray!80!black} Régression par moindres carrés et corrélation, classification supervisée (KNN, SVM,
-forêts aléatoires, régression logistique), apprentissage non supervisé (k-means, ACP) et réseaux de
-neurones (MLP)\par}
+forêts aléatoires, régression logistique), apprentissage non supervisé (k-means, ACP, cartes de Kohonen) et
+apprentissage profond (MLP, CNN)\par}
 \vspace{0.6cm}
 \rule{0.55\linewidth}{1pt}
 \end{center}
@@ -139,7 +139,7 @@ algorithmes, l'évaluation expérimentale en Python et les bonnes pratiques de r
 % ------------------------------------------------------------------ Résumé
 \chapter*{Résumé}
 \addcontentsline{toc}{chapter}{Résumé}
-Ce rapport rassemble les deux travaux dirigés et les cinq travaux pratiques du module \emph{Apprentissage
+Ce rapport rassemble les deux travaux dirigés et les sept travaux pratiques du module \emph{Apprentissage
 Automatique et Profond}. Chaque travail a été réalisé sous forme de notebook Jupyter exécuté, commenté et exporté
 en HTML ; les captures d'écran de ce rapport proviennent directement de ces exécutions.
 
@@ -154,15 +154,18 @@ tumeurs du sein (Wisconsin) : régression logistique (96,5\,\% sur le test, AUC 
 \textbf{TP 4} segmente les patientes sans étiquette avec k-means et l'ACP (≈ 70\,\% d'accord avec le diagnostic) et
 montre l'influence décisive du scaler. Le \textbf{TP 5} entraîne un perceptron multicouche (77\,\% en validation
 croisée, AUC ≈ 0,80), compare les entrées brutes et réduites par ACP, et réimplémente la rétropropagation du
-gradient avec NumPy.
+gradient avec NumPy. Le \textbf{TP 6} programme une carte auto-organisatrice de Kohonen avec NumPy : la carte
+8×8 étiquetée retrouve le diagnostic de 72\,\% des patientes sans l'avoir vu pendant l'apprentissage, et l'ACP
+préalable permet de visualiser la carte dans le plan factoriel. %%RESUME7%%
 
 \textbf{Mots-clés :} moindres carrés, corrélation, KNN, SVM, forêt aléatoire, régression logistique, k-means, ACP,
-perceptron multicouche, rétropropagation, scikit-learn, Jupyter.
+perceptron multicouche, rétropropagation, carte de Kohonen, réseau convolutif (CNN), scikit-learn,
+TensorFlow/Keras, Jupyter.
 
 % ------------------------------------------------------------------ Abstract
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-This report gathers the two tutorials and five practical works of the \emph{Machine and Deep Learning} course.
+This report gathers the two tutorials and seven practical works of the \emph{Machine and Deep Learning} course.
 Each one was carried out as an executed and commented Jupyter notebook; all screenshots come from these runs.
 
 Tutorials 1 and 2 derive the simple linear regression $y = ax + b$ with least squares and with statistical moments
@@ -173,10 +176,13 @@ classifies Iris flowers with KNN and a NumPy linear SVM (hinge loss, sub-gradien
 test accuracy, AUC 0.996) and the NumPy SVM (98.2\%). Practical work 4 clusters patients with k-means and PCA
 (about 70\% agreement with the diagnosis) and highlights the impact of feature scaling. Practical work 5 trains a
 multilayer perceptron (77\% cross-validated accuracy, AUC $\approx$ 0.80), compares raw and PCA-reduced inputs, and
-re-implements backpropagation in NumPy.
+re-implements backpropagation in NumPy. Practical work 6 codes a Kohonen self-organizing map in NumPy: the
+labelled 8×8 map recovers the diagnosis of 72\% of patients without using it during training, and a preliminary
+PCA lets the map be drawn in the factorial plane. %%ABSTRACT7%%
 
 \textbf{Keywords:} least squares, correlation, KNN, SVM, random forest, logistic regression, k-means, PCA,
-multilayer perceptron, backpropagation, scikit-learn, Jupyter.
+multilayer perceptron, backpropagation, self-organizing map, convolutional neural network, scikit-learn,
+TensorFlow/Keras, Jupyter.
 
 \tableofcontents
 \listoffigures
@@ -202,7 +208,9 @@ Ce rapport suit la progression du module :
   \item \textbf{Chapitre 6} : TP 3, diagnostic des tumeurs du sein (régression logistique, KNN, SVM) ;
   \item \textbf{Chapitre 7} : TP 4, apprentissage non supervisé (scalers, k-means, ACP) ;
   \item \textbf{Chapitre 8} : TP 5, réseau de neurones MLP et rétropropagation ;
-  \item \textbf{Chapitre 9} : synthèse comparative, limites et perspectives.
+  \item \textbf{Chapitre 9} : TP 6, cartes auto-organisatrices de Kohonen (SOM) et ACP ;
+  \item \textbf{Chapitre 10} : TP 7, apprentissage profond, réseau convolutif (CNN) sur images histopathologiques ;
+  \item \textbf{Chapitre 11} : synthèse comparative, limites et perspectives.
 \end{itemize}
 Chaque chapitre reprend le plan de réalisation de l'énoncé : description des méthodes, exploration et
 prétraitement des données, mise en œuvre, évaluation et comparaison.
@@ -217,8 +225,9 @@ prétraitement des données, mise en œuvre, évaluation et comparaison.
 \toprule
 \textbf{Paradigme} & \textbf{Données} & \textbf{Travaux concernés}\\\midrule
 Régression supervisée & Exemples $(x, y)$, $y$ continu & TD 1, TD 2\\
-Classification supervisée & Exemples $(x, y)$, $y$ catégoriel & TP 1, TP 2, TP 3, TP 5\\
-Non supervisé & Exemples $x$ sans étiquette & TP 4 (k-means, ACP)\\
+Classification supervisée & Exemples $(x, y)$, $y$ catégoriel & TP 1, TP 2, TP 3, TP 5, TP 7\\
+Non supervisé & Exemples $x$ sans étiquette & TP 4 (k-means, ACP), TP 6 (SOM)\\
+Apprentissage profond & Images étiquetées & TP 7 (CNN)\\
 \bottomrule\end{tabular}\end{adjustbox}\end{table}
 
 \section{Protocole d'évaluation commun}
@@ -244,6 +253,7 @@ Python 3.13, Jupyter (nbconvert, ipykernel) & Notebooks exécutés et exportés 
 NumPy, pandas & Calcul numérique, implémentations « sans sklearn »\\
 Matplotlib, seaborn & Visualisations\\
 scikit-learn 1.9 & Modèles de référence, prétraitement, métriques\\
+TensorFlow 2.22 / Keras & Réseau convolutif (TP 7)\\
 SciPy & Test de Student (TD 2)\\
 \bottomrule\end{tabular}\end{adjustbox}\end{table}
 
@@ -255,6 +265,7 @@ SciPy & Test de Student (TD 2)\\
 Iris (scikit-learn) & 150 & 4 & 3 (50 / 50 / 50)\\
 Pima Indians Diabetes (Kaggle) & 768 & 8 & 2 (500 sains / 268 diabétiques)\\
 Breast Cancer Wisconsin (Kaggle) & 569 & 30 & 2 (357 bénignes / 212 malignes)\\
+Breast Histopathology Images (Kaggle) & 27\,700 (échantillon) & 50×50×3 pixels & 2 (≈ 72\,\% sains / 28\,\% IDC)\\
 \bottomrule\end{tabular}\end{adjustbox}\end{table}
 
 % ================================================================== Chapitre 2 : TD1
@@ -575,7 +586,59 @@ de décision se visualise. Avec \texttt{RobustScaler}, les axes de l'ACP décriv
 d'insuline et non le diagnostic : une forte variance expliquée n'est pas forcément une information utile.
 \end{resultat}
 
-% ================================================================== Chapitre 9 : synthèse
+% ================================================================== Chapitre 9 : TP6
+\chapter{TP 6 : cartes auto-organisatrices de Kohonen (SOM) et ACP}
+
+\section{Méthode}
+Une carte de Kohonen est un réseau de neurones à une seule couche, organisée en grille 2D. Chaque neurone $j$ porte
+un vecteur de poids $w_j$ de même dimension que les données. Pour chaque patiente $x$ :
+(1) \textbf{compétition}, on cherche le neurone vainqueur $c = \arg\min_j\lVert x - w_j\rVert$ ;
+(2) \textbf{coopération}, ses voisins sur la grille sont associés via
+$h_{cj} = \exp(-\lVert r_c - r_j\rVert^2 / 2\sigma(t)^2)$ ;
+(3) \textbf{adaptation}, $w_j \leftarrow w_j + \eta(t)\,h_{cj}\,(x - w_j)$.
+Le rayon $\sigma(t)$ décroît pendant l'apprentissage. La SOM a été implémentée avec NumPy (version « par lots » de la
+règle de Kohonen). L'étiquette n'est utilisée qu'après l'apprentissage : chaque neurone reçoit la classe
+majoritaire des patientes d'entraînement qu'il gagne.
+
+\capture{tp6_som_kohonen/captures/07_som_code.png}{TP 6 : implémentation NumPy de la carte de Kohonen}{0.95}
+
+\section{Choix du scaler et de la taille de la carte}
+\capture{tp6_som_kohonen/captures/08_choix.png}{TP 6 : exactitude en validation croisée selon le scaler et la taille de la carte}{0.85}
+On retient \texttt{StandardScaler} et deux cartes : \textbf{1×2} (deux neurones, donc deux groupes, comme demandé)
+et \textbf{8×8} (64 groupes étiquetés, pour la visualisation).
+
+\section{SOM sur les 8 variables}
+\capture{tp6_som_kohonen/captures/10_som_8d_confusion.png}{TP 6 : matrices de confusion des cartes 1×2 et 8×8 (8 variables)}{0.85}
+\capture{tp6_som_kohonen/captures/11_cartes.png}{TP 6 : U-matrice, nombre de patientes par neurone et proportion de diabétiques}{1.0}
+\capture{tp6_som_kohonen/captures/12_plans_composantes.png}{TP 6 : plans de composantes de la carte 8×8}{1.0}
+La carte s'organise selon les variables cliniques : le glucose élevé occupe la moitié gauche et le bas de la carte,
+l'âge et les grossesses le haut gauche, l'IMC et le pli cutané le bas. Les neurones étiquetés « diabétique » se
+trouvent dans cette zone (glucose supérieur à environ 140 mg/dL), alors que la partie droite (glucose bas,
+patientes jeunes) n'en contient presque pas.
+
+\section{ACP puis SOM sur les données réduites}
+\capture{tp6_som_kohonen/captures/17_maillage.png}{TP 6 : carte 8×8 dépliée dans le plan de l'ACP (préservation de la topologie)}{0.75}
+
+\section{Comparaison}
+\begin{table}[H]\centering\small\caption{TP 6 : SOM sur 8 variables contre ACP (2 CP) + SOM}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llcccccc}\toprule
+\textbf{Approche} & \textbf{Carte} & \textbf{Exact. test} & \textbf{Rappel} & \textbf{Err. quantif.} & \textbf{Err. topo.} & \textbf{Exact. (20 découpages)} & \textbf{Fit}\\\midrule
+SOM 8 variables & 1×2 & 0,662 & 0,704 & 2,48 & -- & 0,695 ± 0,021 & ≈ 10 ms\\
+SOM 8 variables & 8×8 & 0,721 & 0,519 & 1,61 & 0,23 & 0,721 ± 0,027 & ≈ 45 ms\\
+ACP + SOM & 1×2 & 0,662 & 0,704 & 1,31 & -- & 0,696 ± 0,023 & ≈ 13 ms\\
+ACP + SOM & 8×8 & 0,656 & 0,426 & 0,27 & 0,00 & 0,699 ± 0,028 & ≈ 40 ms\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\begin{resultat}
+La SOM regroupe les patientes sans connaître le diagnostic ; la carte 8×8 étiquetée retrouve le diagnostic pour
+72\,\% d'entre elles (classe majoritaire : 65\,\%), au niveau du k-means du TP 4. La carte 1×2 a le meilleur rappel
+des diabétiques (0,70). En 2 dimensions, la carte se lit directement dans le plan factoriel (erreur topographique
+nulle), mais l'exactitude n'augmente pas, puisque l'ACP ne garde que 48\,\% de la variance. Avec seulement 8
+variables, le temps d'apprentissage reste de quelques dizaines de millisecondes dans les deux cas.
+\end{resultat}
+
+%%TP7%%
+
+% ================================================================== Chapitre 11 : synthèse
 \chapter{Synthèse comparative, limites et perspectives}
 
 \section{Tableau récapitulatif}
@@ -646,6 +709,15 @@ révélée aussi importante que le choix du modèle.
   \item S. Shalev-Shwartz, Y. Singer, N. Srebro, « Pegasos: Primal Estimated sub-GrAdient SOlver for SVM »,
         \emph{ICML}, 2007.
   \item L. Breiman, « Random Forests », \emph{Machine Learning}, 45(1), 5--32, 2001.
+  \item T. Kohonen, « Self-Organized Formation of Topologically Correct Feature Maps », \emph{Biological
+        Cybernetics}, 43, 59--69, 1982.
+  \item Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, « Gradient-Based Learning Applied to Document Recognition »,
+        \emph{Proceedings of the IEEE}, 86(11), 2278--2324, 1998.
+  \item N. Srivastava \emph{et al.}, « Dropout: A Simple Way to Prevent Neural Networks from Overfitting »,
+        \emph{JMLR}, 15, 1929--1958, 2014.
+  \item A. Cruz-Roa \emph{et al.}, « Automatic detection of invasive ductal carcinoma in whole slide images with
+        convolutional neural networks », \emph{SPIE Medical Imaging}, 2014 ; P. Mooney, \emph{Breast Histopathology
+        Images}, Kaggle (jeu du TP 7).
   \item D. P. Kingma, J. Ba, « Adam: A Method for Stochastic Optimization », \emph{ICLR}, 2015.
   \item F. Pedregosa \emph{et al.}, « Scikit-learn: Machine Learning in Python », \emph{JMLR}, 12, 2825--2830, 2011.
   \item J. W. Smith \emph{et al.}, « Using the ADAP learning algorithm to forecast the onset of diabetes mellitus »,
@@ -659,7 +731,8 @@ révélée aussi importante que le choix du modèle.
 \chapter{Organisation des livrables et reproduction}
 \begin{lstlisting}[language={}]
 tds-tps-apprentissage-automatique/
-  data/                          diabetes.csv, breast_cancer_wisconsin.csv
+  data/                          diabetes.csv, breast_cancer_wisconsin.csv,
+                                 histopathologie/ (images, téléchargées par le TP 7)
   td1_regression_mmc/            TD1_Regression_MMC.ipynb (+ .html, captures/)
   td2_regression_correlation/    TD2_Regression_Correlation.ipynb
   tp1_classification_iris/       TP1_Classification_Iris_KNN_SVM.ipynb
@@ -667,6 +740,8 @@ tds-tps-apprentissage-automatique/
   tp3_diagnostic_cancer_sein/    TP3_Diagnostic_Cancer_Sein.ipynb
   tp4_kmeans_acp/                TP4_KMeans_ACP_Diabete.ipynb
   tp5_rna_mlp/                   TP5_RNA_MLP_Diabete.ipynb
+  tp6_som_kohonen/               TP6_SOM_Kohonen_Diabete.ipynb
+  tp7_cnn_histopathologie/       TP7_CNN_Cancer_Sein_Histopathologie.ipynb
   rapport_final/                 ce rapport (PDF, DOCX, source LaTeX)
   outils/                        génération, exécution et captures des notebooks
 \end{lstlisting}

@@ -6,3 +6,5 @@ scipy
 scikit-learn
 jupyter
 nbconvert
+tensorflow
+pyarrow
