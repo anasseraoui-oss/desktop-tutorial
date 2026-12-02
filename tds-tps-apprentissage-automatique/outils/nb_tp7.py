@@ -332,7 +332,7 @@ pd.DataFrame(lignes, columns=["Seuil", "Exactitude", "Précision", "Rappel", "Fa
 c.code(r"""
 erreurs_fn = np.where((y_val == 1) & (y_pred == 0))[0][:8]
 erreurs_fp = np.where((y_val == 0) & (y_pred == 1))[0][:8]
-fig, axes = plt.subplots(2, 8, figsize=(15, 4.4))
+fig, axes = plt.subplots(2, 8, figsize=(15, 5.2))
 for ligne, (idx, titre) in enumerate([(erreurs_fn, "Faux négatif"), (erreurs_fp, "Faux positif")]):
     for ax, i in zip(axes[ligne], idx):
         ax.imshow(X_val[i])
@@ -345,16 +345,15 @@ plt.show()
 c.code(r"""
 # Ce que « voit » le premier bloc : cartes de caractéristiques de la première convolution
 couche = [l for l in cnn.layers if isinstance(l, layers.Conv2D)][0]
-extracteur = keras.Model(cnn.inputs, couche.output)
+extracteur = keras.Model(cnn.inputs[0], couche.output)
 i = np.where(y_val == 1)[0][0]
 cartes = extracteur(X_val[i:i + 1], training=False).numpy()[0]
-fig, axes = plt.subplots(2, 9, figsize=(16, 4))
+fig, axes = plt.subplots(2, 9, figsize=(16, 4.6))
 axes[0, 0].imshow(X_val[i])
 axes[0, 0].set_title("Patch IDC")
 axes[1, 0].axis("off")
-for k, ax in enumerate(axes.ravel()[1:]):
-    if k == 8:
-        continue
+cases = [ax for j, ax in enumerate(axes.ravel()) if j not in (0, 9)]   # 16 cases à droite du patch
+for k, ax in enumerate(cases):
     ax.imshow(cartes[:, :, k], cmap="magma")
     ax.set_title(f"filtre {k}", fontsize=9)
 for ax in axes.ravel():
@@ -393,19 +392,24 @@ comparaison.round(4)
 c.md(r"""
 ## 8. Conclusion
 
-- Le **CNN** (trois blocs Conv2D/ReLU/MaxPooling, classifieur dense avec Dropout 50 %, Adam et *binary
-  cross-entropy*) apprend à reconnaître le carcinome canalaire invasif à partir de patchs de 50×50 pixels. Sur les
-  20 % de validation, il obtient une AUC proche de 0,95 et une exactitude d'environ 88 à 90 %, nettement au-dessus
-  d'un modèle linéaire sur les pixels bruts : les **filtres convolutifs** extraient des motifs de texture
-  (densité et forme des noyaux) qu'un modèle linéaire ne peut pas capter.
-- Grâce à la **pondération des classes**, le rappel de la classe IDC est élevé dès le seuil 0,5. En **abaissant le
-  seuil**, on peut atteindre 95 % de rappel (très peu de cancers manqués) au prix de davantage de fausses alertes,
-  qu'un pathologiste vérifierait. C'est le compromis à privilégier pour une aide au dépistage.
-- Le **Dropout**, l'**augmentation de données** et l'**arrêt précoce** limitent le surapprentissage : les courbes
-  d'entraînement et de validation restent proches.
+- Le **CNN** (trois blocs Conv2D/BatchNorm/ReLU/MaxPooling, classifieur dense avec Dropout 50 %, Adam et
+  *binary cross-entropy*) apprend à reconnaître le carcinome canalaire invasif à partir de patchs de 50×50 pixels.
+  Sur les 5 540 images de validation (20 %), il obtient une **AUC de 0,935**, une exactitude de **83,5 %** et un
+  **rappel IDC de 90,9 %** (F1 = 0,757). La régression logistique sur les pixels bruts plafonne à une AUC de 0,859
+  et un rappel de 73,7 % : les **filtres convolutifs** extraient des motifs de texture (densité et forme des
+  noyaux) qu'un modèle linéaire ne peut pas capter.
+- Grâce à la **pondération des classes**, le rappel est déjà élevé au seuil 0,5, au prix d'une précision modeste
+  (0,65) : un tiers des alertes sont de faux positifs. En **abaissant le seuil à 0,32**, on atteint 95 % de rappel
+  (78 cancers manqués sur 1 568) avec 1 210 fausses alertes, qu'un pathologiste vérifierait. C'est le compromis à
+  privilégier pour une aide au dépistage.
+- Le **Dropout**, l'**augmentation de données** et l'**arrêt précoce** limitent le surapprentissage : aucun écart
+  durable n'apparaît entre entraînement et validation interne (AUC finale ≈ 0,93 contre 0,94). Les courbes de
+  validation oscillent fortement pendant les 15 premières époques (normalisation par lots, pas d'apprentissage
+  élevé, seuil 0,5 proche de la frontière), puis se stabilisent quand `ReduceLROnPlateau` réduit le pas. La
+  meilleure époque étant la 29e sur 30, un entraînement plus long gagnerait encore un peu.
 - **Limites et perspectives** :
-  - on a utilisé un échantillon de 27 700 patchs (≈ 10 % du jeu) pour un entraînement raisonnable sur CPU ; le
-    jeu complet et un GPU amélioreraient encore les résultats ;
+  - on a utilisé un échantillon de 27 700 patchs (≈ 10 % du jeu) pour un entraînement raisonnable sur CPU (12 min) ;
+    le jeu complet et un GPU amélioreraient encore les résultats ;
   - la séparation est faite au niveau des images, comme demandé. Pour une évaluation plus réaliste, il faudrait
     séparer **par patiente**, afin qu'aucun patch d'une même lame ne soit à la fois en entraînement et en test ;
   - pistes : architectures plus profondes ou pré-entraînées (*transfer learning* : ResNet, EfficientNet),
