@@ -17,7 +17,7 @@ Le rapport final rassemble l'ensemble : [`rapport_final/Rapport_Final_TDs_TPs.pd
 | TP 4 : k-means et ACP (non supervisé) | [`tp4_kmeans_acp`](tp4_kmeans_acp/TP4_KMeans_ACP_Diabete.ipynb) | ≈ 70 % d'accord avec le diagnostic sans étiquette (MinMax, ACP + k-means) |
 | TP 5 : réseau de neurones MLP | [`tp5_rna_mlp`](tp5_rna_mlp/TP5_RNA_MLP_Diabete.ipynb) | MLP : 77,0 % en CV 10 plis, AUC ≈ 0,80 ; rétropropagation réécrite en NumPy |
 | TP 6 : cartes de Kohonen (SOM) et ACP | [`tp6_som_kohonen`](tp6_som_kohonen/TP6_SOM_Kohonen_Diabete.ipynb) | SOM NumPy : carte 8×8 étiquetée 72 % ; carte 1×2 (deux groupes) : rappel des diabétiques 0,70 |
-| TP 7 : CNN, images histopathologiques | [`tp7_cnn_histopathologie`](tp7_cnn_histopathologie/TP7_CNN_Cancer_Sein_Histopathologie.ipynb) | %%TP7%% |
+| TP 7 : CNN, images histopathologiques | [`tp7_cnn_histopathologie`](tp7_cnn_histopathologie/TP7_CNN_Cancer_Sein_Histopathologie.ipynb) | CNN Keras (3 blocs Conv2D, Dropout) : AUC 0,935, rappel IDC 0,91, exactitude 0,835 ; régression logistique sur pixels : AUC 0,859 |
 
 ## Reproduire
 

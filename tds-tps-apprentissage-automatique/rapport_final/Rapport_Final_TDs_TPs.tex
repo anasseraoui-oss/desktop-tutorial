@@ -156,7 +156,9 @@ montre l'influence décisive du scaler. Le \textbf{TP 5} entraîne un perceptron
 croisée, AUC ≈ 0,80), compare les entrées brutes et réduites par ACP, et réimplémente la rétropropagation du
 gradient avec NumPy. Le \textbf{TP 6} programme une carte auto-organisatrice de Kohonen avec NumPy : la carte
 8×8 étiquetée retrouve le diagnostic de 72\,\% des patientes sans l'avoir vu pendant l'apprentissage, et l'ACP
-préalable permet de visualiser la carte dans le plan factoriel. %%RESUME7%%
+préalable permet de visualiser la carte dans le plan factoriel. Enfin, le \textbf{TP 7} entraîne un réseau convolutif (Keras) sur
+27\,700 patchs histopathologiques : il détecte le carcinome canalaire invasif avec une AUC de 0,935 et un rappel de
+91\,\%, bien au-delà d'une régression logistique sur les pixels (AUC 0,859).
 
 \textbf{Mots-clés :} moindres carrés, corrélation, KNN, SVM, forêt aléatoire, régression logistique, k-means, ACP,
 perceptron multicouche, rétropropagation, carte de Kohonen, réseau convolutif (CNN), scikit-learn,
@@ -178,7 +180,9 @@ test accuracy, AUC 0.996) and the NumPy SVM (98.2\%). Practical work 4 clusters 
 multilayer perceptron (77\% cross-validated accuracy, AUC $\approx$ 0.80), compares raw and PCA-reduced inputs, and
 re-implements backpropagation in NumPy. Practical work 6 codes a Kohonen self-organizing map in NumPy: the
 labelled 8×8 map recovers the diagnosis of 72\% of patients without using it during training, and a preliminary
-PCA lets the map be drawn in the factorial plane. %%ABSTRACT7%%
+PCA lets the map be drawn in the factorial plane. Finally, practical work 7 trains a Keras convolutional network on
+27,700 histopathology patches: it detects invasive ductal carcinoma with an AUC of 0.935 and 91\% recall, well above
+a logistic regression on raw pixels (AUC 0.859).
 
 \textbf{Keywords:} least squares, correlation, KNN, SVM, random forest, logistic regression, k-means, PCA,
 multilayer perceptron, backpropagation, self-organizing map, convolutional neural network, scikit-learn,
@@ -636,7 +640,67 @@ nulle), mais l'exactitude n'augmente pas, puisque l'ACP ne garde que 48\,\% de l
 variables, le temps d'apprentissage reste de quelques dizaines de millisecondes dans les deux cas.
 \end{resultat}
 
-%%TP7%%
+% ================================================================== Chapitre 10 : TP7
+\chapter{TP 7 : réseau de neurones convolutif (CNN) pour le cancer du sein}
+
+\section{Données et prétraitement}
+Le jeu \emph{Breast Histopathology Images} (Kaggle, licence CC0) contient 277\,524 patchs de 50×50 pixels extraits
+de lames entières colorées à l'hématoxyline-éosine de 279 patientes ; chaque patch est étiqueté IDC positif
+(carcinome canalaire invasif) ou négatif. Kaggle exigeant un compte, le notebook charge par défaut un miroir public
+de ce jeu (Hugging Face, même licence) et utilise un échantillon de \textbf{27\,700 patchs} (19\,861 sains,
+7\,839 IDC, soit 28,3\,\%), suffisant pour un entraînement de quelques minutes sur CPU. Si des identifiants Kaggle
+sont configurés, le jeu original est utilisé à la place.
+
+Les images sont redimensionnées à 50×50 (1\,\% des patchs, situés en bord de lame, sont plus petits), puis
+normalisées dans $[0, 1]$. La séparation est stratifiée : 80\,\% pour l'entraînement (dont 10\,\% mis de côté pour
+l'arrêt précoce) et 20\,\% (5\,540 images) pour la validation finale.
+\capture{tp7_cnn_histopathologie/captures/04_pretraitement.png}{TP 7 : redimensionnement et normalisation des patchs}{0.9}
+\capture{tp7_cnn_histopathologie/captures/06_exemples.png}{TP 7 : exemples de patchs sains et IDC}{1.0}
+
+\section{Architecture et entraînement}
+Le réseau suit l'architecture demandée : trois blocs d'extraction (Conv2D 3×3 avec 32, 64 puis 128 filtres,
+normalisation par lots, ReLU, MaxPooling 2×2), puis un classifieur \texttt{Flatten} → \texttt{Dense(128, ReLU)} →
+\texttt{Dropout(0,5)} → \texttt{Dense(1, sigmoïde)}, soit 684\,001 paramètres. Il est compilé avec Adam
+($\eta = 10^{-3}$) et la \emph{binary cross-entropy}. Trois choix visent le contexte médical : une
+\textbf{pondération des classes} (poids 1,77 pour les IDC) pour favoriser le rappel, une \textbf{augmentation de
+données} (retournements et rotations, qui ne changent pas le diagnostic d'un patch) et un \textbf{arrêt précoce}
+sur l'AUC de validation interne, avec réduction du pas d'apprentissage en cas de plateau.
+\capture{tp7_cnn_histopathologie/captures/08_architecture.png}{TP 7 : définition et résumé du CNN}{0.72}
+\capture{tp7_cnn_histopathologie/captures/10_courbes.png}{TP 7 : courbes d'apprentissage (perte, exactitude, rappel IDC)}{1.0}
+L'entraînement dure 30 époques (12 minutes sur CPU). La perte d'entraînement décroît régulièrement. Les courbes de
+validation interne oscillent pendant la première moitié (pas d'apprentissage élevé, normalisation par lots), puis
+se stabilisent lorsque le pas est réduit. Aucun écart durable n'apparaît entre les deux courbes, donc pas de
+surapprentissage marqué.
+
+\section{Évaluation sur la validation}
+\capture{tp7_cnn_histopathologie/captures/11_rapport.png}{TP 7 : métriques du CNN sur les 5\,540 images de validation}{0.85}
+\capture{tp7_cnn_histopathologie/captures/12_confusion_roc.png}{TP 7 : matrice de confusion, courbe ROC et précision/rappel selon le seuil}{1.0}
+\capture{tp7_cnn_histopathologie/captures/13_seuils.png}{TP 7 : effet du seuil de décision}{0.85}
+Au seuil 0,5, le CNN obtient une exactitude de 83,5\,\%, un \textbf{rappel IDC de 90,9\,\%} et une \textbf{AUC de
+0,935}. La précision (0,648) est plus modeste : la pondération des classes déplace volontairement les erreurs vers
+les faux positifs (774) plutôt que vers les cancers manqués (142). En abaissant le seuil à 0,32, on atteint
+95\,\% de rappel, au prix de 1\,210 fausses alertes qu'un pathologiste pourrait vérifier.
+
+\capture{tp7_cnn_histopathologie/captures/14_erreurs.png}{TP 7 : exemples de faux négatifs et de faux positifs}{1.0}
+\capture{tp7_cnn_histopathologie/captures/15_cartes_caracteristiques.png}{TP 7 : cartes de caractéristiques de la première couche convolutive}{1.0}
+Les cartes de caractéristiques montrent que les premiers filtres détectent les contours, les zones denses en noyaux
+(violet foncé) et le fond clair : ce sont les briques que les couches suivantes combinent en motifs de texture.
+Beaucoup d'erreurs portent sur des patchs ambigus (bords de tumeur, tissu adipeux, coloration atypique).
+
+\section{Comparaison avec un modèle non convolutif}
+\begin{table}[H]\centering\small\caption{TP 7 : CNN contre régression logistique sur les pixels (validation, seuil 0,5)}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccccc}\toprule
+\textbf{Modèle} & \textbf{Exactitude} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{AUC} & \textbf{Apprentissage}\\\midrule
+Régression logistique (pixels) & 0,803 & 0,630 & 0,737 & 0,680 & 0,859 & 9 s\\
+CNN (3 blocs Conv2D + Dropout) & 0,835 & 0,648 & 0,909 & 0,757 & 0,935 & 739 s\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\begin{resultat}
+Le CNN gagne près de 8 points d'AUC et 17 points de rappel sur la régression logistique : les convolutions
+apprennent des motifs locaux (forme et densité des noyaux) invariants par translation, qu'un modèle linéaire sur
+7\,500 pixels ne peut pas représenter. Le coût est un entraînement environ 80 fois plus long. La séparation se fait
+au niveau des images, comme demandé ; une évaluation clinique devrait séparer par patiente, car des patchs d'une même
+lame se ressemblent.
+\end{resultat}
 
 % ================================================================== Chapitre 11 : synthèse
 \chapter{Synthèse comparative, limites et perspectives}
@@ -651,14 +715,20 @@ TP 1 & KNN, SVM NumPy & SVM un-contre-un : 96,3\,\% en CV ; KNN : 95,5\,\%\\
 TP 2 & KNN, SVM et RF NumPy & 76--77\,\% en CV10 pour les trois modèles\\
 TP 3 & Rég. logistique, KNN, SVM & SVM NumPy : 98,2\,\% (test) ; rég. logistique : AUC 0,996\\
 TP 4 & Scalers, k-means, ACP & ≈ 70\,\% d'accord sans étiquette (MinMax, ACP + k-means)\\
-TP 5 & MLP, rétropropagation, ACP & 77,0\,\% en CV10, AUC ≈ 0,80\\\bottomrule
+TP 5 & MLP, rétropropagation, ACP & 77,0\,\% en CV10, AUC ≈ 0,80\\
+TP 6 & SOM NumPy, ACP & Carte 8×8 : 72\,\% d'accord sans étiquette ; carte 1×2 : rappel 0,70\\
+TP 7 & CNN (Keras) & AUC 0,935 ; rappel IDC 90,9\,\% ; exactitude 83,5\,\% (validation)\\\bottomrule
 \end{tabular}\end{adjustbox}\end{table}
 
 \section{Enseignements}
 \begin{itemize}
   \item \textbf{Les données comptent plus que l'algorithme.} Sur Iris et sur le cancer du sein, presque
         séparables, tous les modèles dépassent 94\,\%. Sur le diabète, KNN, SVM, forêt aléatoire et MLP
-        plafonnent tous autour de 77\,\%.
+        plafonnent tous autour de 77\,\%, et les méthodes non supervisées (k-means, SOM)
+        autour de 70--72\,\%.
+  \item \textbf{La représentation compte autant que le classifieur.} Sur les images (TP 7), un modèle linéaire
+        sur les pixels bruts plafonne à une AUC de 0,86 ; le CNN, qui apprend lui-même ses descripteurs
+        (contours, textures, noyaux), atteint 0,935.
   \item \textbf{Le prétraitement est déterminant} : traitement des zéros impossibles, mise à l'échelle ajustée
         sur l'entraînement, choix du scaler (crucial pour k-means et pour la régularisation du MLP).
   \item \textbf{L'évaluation doit être robuste} : sur de petits jeux de test, une seule erreur change
@@ -666,7 +736,8 @@ TP 5 & MLP, rétropropagation, ACP & 77,0\,\% en CV10, AUC ≈ 0,80\\\bottomrule
         médecine, le rappel de la classe malade compte plus que l'exactitude.
   \item \textbf{Temps d'exécution} : le KNN déplace le coût vers la prédiction ; le SVM et la régression
         logistique prédisent quasi instantanément ; les implémentations NumPy itératives sont plus lentes à
-        l'apprentissage que les solveurs optimisés de scikit-learn, avec une précision équivalente.
+        l'apprentissage que les solveurs optimisés de scikit-learn, avec une précision équivalente. Le CNN est le
+        plus coûteux (12 minutes sur CPU contre quelques secondes), mais prédit en 0,3 ms par image.
 \end{itemize}
 
 \section{Limites et perspectives}
@@ -684,16 +755,19 @@ TP 5 & MLP, rétropropagation, ACP & 77,0\,\% en CV10, AUC ≈ 0,80\\\bottomrule
 \chapter*{Conclusion générale}
 \addcontentsline{toc}{chapter}{Conclusion générale}
 Ces travaux ont couvert la chaîne complète de l'apprentissage automatique : des calculs à la main de la
-régression linéaire (TD 1 et 2), où moindres carrés et corrélation donnent la même droite, jusqu'au réseau de
-neurones multicouche entraîné par rétropropagation (TP 5). Entre les deux, la classification supervisée (TP 1 à 3)
+régression linéaire (TD 1 et 2), où moindres carrés et corrélation donnent la même droite, jusqu'aux réseaux de
+neurones : perceptron multicouche entraîné par rétropropagation (TP 5), carte auto-organisatrice de Kohonen (TP 6)
+et réseau convolutif appliqué à des images histopathologiques (TP 7). Entre les deux, la classification supervisée (TP 1 à 3)
 a montré l'intérêt et les limites de KNN, SVM, forêts aléatoires et régression logistique, et l'apprentissage non
-supervisé (TP 4) a montré qu'on peut retrouver des groupes de risque sans étiquette, à condition de bien choisir
+supervisé (TP 4 et 6) a montré qu'on peut retrouver des groupes de risque sans étiquette, à condition de bien choisir
 la mise à l'échelle.
 
 Écrire soi-même le SVM, la forêt aléatoire et la rétropropagation, puis vérifier que les résultats sont ceux de
 scikit-learn, a permis de comprendre ce que font réellement ces algorithmes. Enfin, la rigueur du protocole
 (prétraitement ajusté sur l'entraînement, validation croisée, métriques adaptées au contexte médical) s'est
-révélée aussi importante que le choix du modèle.
+révélée aussi importante que le choix du modèle. Le
+TP 7 a enfin montré l'apport de l'apprentissage profond lorsque les données sont des images : les convolutions
+remplacent l'ingénierie manuelle des descripteurs, au prix d'un temps de calcul plus élevé.
 
 % ------------------------------------------------------------------ Bibliographie
 \chapter*{Bibliographie et références}
