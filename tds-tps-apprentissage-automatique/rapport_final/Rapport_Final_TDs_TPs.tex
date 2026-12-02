@@ -1,0 +1,720 @@
+\documentclass[12pt,a4paper]{report}
+
+% ------------------------------------------------------------------ Paquets
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm,headheight=1.6cm,headsep=0.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{tocloft}
+\usepackage{eso-pic}
+\usepackage{adjustbox}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bleunuit}{HTML}{13294B}
+\definecolor{bleulien}{HTML}{1F6FB2}
+\definecolor{grisfond}{HTML}{F5F6F8}
+
+\hypersetup{colorlinks=true,linkcolor=bleunuit,urlcolor=bleulien,citecolor=bleunuit,
+  pdftitle={Apprentissage Automatique et Profond - Rapport des TDs et TPs},
+  pdfauthor={Anass ERAOUI}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label=---}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\titleformat{\chapter}[display]{\normalfont\color{bleunuit}}{\large\scshape Chapitre \thechapter}{4pt}{\huge\bfseries}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{bleunuit}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{bleunuit}}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\includegraphics[height=0.95cm]{images/logo_uae.png}}
+\fancyhead[R]{\includegraphics[height=0.95cm]{images/logo_fs.png}}
+\fancyfoot[L]{\small\scshape Anass ERAOUI}
+\fancyfoot[C]{\small\color{gray} Apprentissage Automatique et Profond}
+\fancyfoot[R]{\small\bfseries\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}
+  \fancyhead[L]{\includegraphics[height=0.95cm]{images/logo_uae.png}}
+  \fancyhead[R]{\includegraphics[height=0.95cm]{images/logo_fs.png}}
+  \fancyfoot[L]{\small\scshape Anass ERAOUI}\fancyfoot[R]{\small\bfseries\thepage}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{grisfond},frame=single,
+  rulecolor=\color{gray!40},breaklines=true,columns=fullflexible,keepspaces=true,
+  keywordstyle=\color{bleunuit}\bfseries,commentstyle=\color{gray}\itshape,
+  stringstyle=\color{red!60!black},language=Python,showstringspaces=false,
+  literate={é}{{\'e}}1{è}{{\`e}}1{à}{{\`a}}1{ê}{{\^e}}1{ç}{{\c{c}}}1{ô}{{\^o}}1{â}{{\^a}}1
+           {É}{{\'E}}1{ï}{{\"i}}1{ù}{{\`u}}1{î}{{\^i}}1{û}{{\^u}}1{ë}{{\"e}}1{λ}{{$\lambda$}}1{Σ}{{$\Sigma$}}1{·}{{$\cdot$}}1{²}{{$^2$}}1{→}{{$\to$}}1{−}{{-}}1}
+
+\newtcolorbox{resultat}{colback=bleunuit!4,colframe=bleunuit,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% \capture{chemin}{légende}{largeur}
+\newcommand{\capture}[3]{\begin{figure}[H]\centering
+  \fbox{\includegraphics[width=#3\dimexpr\linewidth-8pt\relax]{../#1}}\caption{#2}\end{figure}}
+
+\renewcommand{\cftchapfont}{\bfseries\color{bleunuit}}
+
+% ================================================================== DOCUMENT
+\begin{document}
+
+% ------------------------------------------------------------------ Page de garde
+\begin{titlepage}
+\AddToShipoutPictureBG*{\AtPageLowerLeft{\color{bleunuit}\rule{\paperwidth}{1.4cm}}}
+\noindent\includegraphics[height=2.2cm]{images/logo_uae.png}\hfill\includegraphics[height=2.3cm]{images/logo_fs.png}
+
+\vspace*{1.6cm}
+\begin{center}
+{\color{bleunuit}\Huge\bfseries Apprentissage Automatique et Profond\par}
+\vspace{0.5cm}
+{\Large\color{gray!80!black} Rapport des travaux dirigés et des travaux pratiques\par}
+\vspace{0.3cm}
+{\large\color{gray!80!black} Régression par moindres carrés et corrélation, classification supervisée (KNN, SVM,
+forêts aléatoires, régression logistique), apprentissage non supervisé (k-means, ACP) et réseaux de
+neurones (MLP)\par}
+\vspace{0.6cm}
+\rule{0.55\linewidth}{1pt}
+\end{center}
+
+\vspace{0.9cm}
+\begin{minipage}[t]{0.52\linewidth}
+{\color{bleunuit}\large\bfseries Réalisé par :}\par
+\hspace{0.6cm}--- \textbf{\scshape Anass ERAOUI}\par
+\vspace{0.5cm}
+{\color{bleunuit}\large\bfseries Encadré par :}\par
+\hspace{0.6cm}--- \textbf{Pr. El Khatir HAIMOUDI}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}
+{\color{bleunuit}\large\bfseries Formation :}\par
+Master 2 DevOps et Cloud Computing\par
+\vspace{0.3cm}
+{\color{bleunuit}\large\bfseries Module :}\par
+Apprentissage Automatique et Profond (M/S9)
+\end{minipage}
+
+\vspace{0.9cm}
+{\color{bleunuit}\large\bfseries Ressource pédagogique de référence :}\par
+{\small\url{https://sites.google.com/site/haimoudielkhatir/master/cours/apprentissage-automatique-et-profond?authuser=0}}
+
+\vfill
+\begin{center}\large Année universitaire 2026 -- 2027\end{center}
+\vspace{1.2cm}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------ Remerciements
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Je tiens à adresser mes sincères remerciements à \textbf{Pr. El Khatir HAIMOUDI}, encadrant du module
+\emph{Apprentissage Automatique et Profond}, pour la qualité de son enseignement, la clarté des énoncés de travaux
+dirigés et pratiques, et la mise à disposition de ressources pédagogiques structurées qui ont guidé l'ensemble de
+ce travail.
+
+Mes remerciements vont également à l'équipe pédagogique du \textbf{Master 2 DevOps et Cloud Computing} pour son
+accompagnement, ainsi qu'à mes collègues de promotion pour les échanges techniques sur l'implémentation des
+algorithmes, l'évaluation expérimentale en Python et les bonnes pratiques de reproductibilité.
+
+% ------------------------------------------------------------------ Résumé
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Ce rapport rassemble les deux travaux dirigés et les cinq travaux pratiques du module \emph{Apprentissage
+Automatique et Profond}. Chaque travail a été réalisé sous forme de notebook Jupyter exécuté, commenté et exporté
+en HTML ; les captures d'écran de ce rapport proviennent directement de ces exécutions.
+
+Les \textbf{TD 1 et 2} établissent la régression linéaire $y = ax + b$ par la méthode des moindres carrés puis
+par les moments statistiques (variance, covariance, coefficient de corrélation) sur trois jeux de données ; les
+deux méthodes donnent les mêmes coefficients (par exemple $a = 3{,}6251$, $b = -4{,}1464$, $r = 0{,}9998$ pour
+l'application principale). Le \textbf{TP 1} classe les iris avec un KNN (scikit-learn) et un SVM linéaire écrit
+avec NumPy (perte charnière, sous-gradient, stratégie un-contre-un), qui atteint 96,3\,\% d'exactitude en
+validation croisée. Le \textbf{TP 2} prédit le diabète (Pima) avec KNN, SVM et une forêt aléatoire implémentée sans
+scikit-learn : les trois modèles atteignent 76 à 77\,\% en validation croisée. Le \textbf{TP 3} diagnostique les
+tumeurs du sein (Wisconsin) : régression logistique (96,5\,\% sur le test, AUC 0,996) et SVM NumPy (98,2\,\%). Le
+\textbf{TP 4} segmente les patientes sans étiquette avec k-means et l'ACP (≈ 70\,\% d'accord avec le diagnostic) et
+montre l'influence décisive du scaler. Le \textbf{TP 5} entraîne un perceptron multicouche (77\,\% en validation
+croisée, AUC ≈ 0,80), compare les entrées brutes et réduites par ACP, et réimplémente la rétropropagation du
+gradient avec NumPy.
+
+\textbf{Mots-clés :} moindres carrés, corrélation, KNN, SVM, forêt aléatoire, régression logistique, k-means, ACP,
+perceptron multicouche, rétropropagation, scikit-learn, Jupyter.
+
+% ------------------------------------------------------------------ Abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report gathers the two tutorials and five practical works of the \emph{Machine and Deep Learning} course.
+Each one was carried out as an executed and commented Jupyter notebook; all screenshots come from these runs.
+
+Tutorials 1 and 2 derive the simple linear regression $y = ax + b$ with least squares and with statistical moments
+(variance, covariance, correlation coefficient), and show that both give identical coefficients. Practical work 1
+classifies Iris flowers with KNN and a NumPy linear SVM (hinge loss, sub-gradient descent, one-vs-one), reaching
+96.3\% cross-validated accuracy. Practical work 2 predicts diabetes with KNN, SVM and a from-scratch random forest
+(76--77\% cross-validated accuracy). Practical work 3 diagnoses breast tumours with logistic regression (96.5\%
+test accuracy, AUC 0.996) and the NumPy SVM (98.2\%). Practical work 4 clusters patients with k-means and PCA
+(about 70\% agreement with the diagnosis) and highlights the impact of feature scaling. Practical work 5 trains a
+multilayer perceptron (77\% cross-validated accuracy, AUC $\approx$ 0.80), compares raw and PCA-reduced inputs, and
+re-implements backpropagation in NumPy.
+
+\textbf{Keywords:} least squares, correlation, KNN, SVM, random forest, logistic regression, k-means, PCA,
+multilayer perceptron, backpropagation, scikit-learn, Jupyter.
+
+\tableofcontents
+\listoffigures
+\addcontentsline{toc}{chapter}{Table des figures}
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+
+% ------------------------------------------------------------------ Introduction
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+L'apprentissage automatique permet à un programme d'apprendre une tâche (prédire une valeur, attribuer une classe,
+découvrir des groupes) à partir d'exemples plutôt qu'à partir de règles écrites à la main. Pour un ingénieur
+DevOps et Cloud, maîtriser ces méthodes ne se limite pas à appeler une bibliothèque : il faut savoir préparer les
+données, choisir et régler un modèle, l'évaluer honnêtement et rendre l'expérience reproductible.
+
+Ce rapport suit la progression du module :
+\begin{itemize}
+  \item \textbf{Chapitre 1} : notions générales et environnement de travail ;
+  \item \textbf{Chapitres 2 et 3} : TD 1 et TD 2, la régression linéaire simple par les moindres carrés puis par
+        la corrélation ;
+  \item \textbf{Chapitre 4} : TP 1, classification des iris (KNN, SVM sans scikit-learn, approches bonus) ;
+  \item \textbf{Chapitre 5} : TP 2, prédiction du diabète (KNN, SVM et forêt aléatoire sans scikit-learn) ;
+  \item \textbf{Chapitre 6} : TP 3, diagnostic des tumeurs du sein (régression logistique, KNN, SVM) ;
+  \item \textbf{Chapitre 7} : TP 4, apprentissage non supervisé (scalers, k-means, ACP) ;
+  \item \textbf{Chapitre 8} : TP 5, réseau de neurones MLP et rétropropagation ;
+  \item \textbf{Chapitre 9} : synthèse comparative, limites et perspectives.
+\end{itemize}
+Chaque chapitre reprend le plan de réalisation de l'énoncé : description des méthodes, exploration et
+prétraitement des données, mise en œuvre, évaluation et comparaison.
+
+% ================================================================== Chapitre 1
+\chapter{Généralités et environnement de travail}
+
+\section{Paradigmes de l'apprentissage automatique}
+\begin{table}[H]\centering\small
+\caption{Les paradigmes de l'apprentissage étudiés dans le module}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{>{\raggedright}p{3.2cm}>{\raggedright}p{4.7cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Paradigme} & \textbf{Données} & \textbf{Travaux concernés}\\\midrule
+Régression supervisée & Exemples $(x, y)$, $y$ continu & TD 1, TD 2\\
+Classification supervisée & Exemples $(x, y)$, $y$ catégoriel & TP 1, TP 2, TP 3, TP 5\\
+Non supervisé & Exemples $x$ sans étiquette & TP 4 (k-means, ACP)\\
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+
+\section{Protocole d'évaluation commun}
+Pour que les comparaisons soient honnêtes, le même protocole est appliqué dans tous les TPs :
+\begin{itemize}
+  \item découpage \textbf{stratifié} entraînement / test (75/25 pour Iris, 80/20 ailleurs) avec une graine fixe ;
+  \item imputation et mise à l'échelle \textbf{ajustées sur l'entraînement uniquement}, puis appliquées au test,
+        pour éviter toute fuite d'information ;
+  \item choix des hyperparamètres ($k$, $\lambda$, profondeur, $\alpha$…) par \textbf{validation croisée sur
+        l'entraînement}, jamais sur le test ;
+  \item en complément du test (petit et donc bruité), une \textbf{validation croisée à 5 ou 10 plis} sur tout le
+        jeu, avec un \texttt{Pipeline} qui réajuste le prétraitement dans chaque pli ;
+  \item temps mesurés avec \texttt{time.perf\_counter}, séparément pour l'apprentissage et la prédiction ;
+  \item vérification de chaque algorithme écrit « sans scikit-learn » contre son équivalent scikit-learn.
+\end{itemize}
+
+\section{Environnement technique}
+\begin{table}[H]\centering\small
+\caption{Environnement logiciel utilisé}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{ll}\toprule
+\textbf{Outil} & \textbf{Rôle}\\\midrule
+Python 3.13, Jupyter (nbconvert, ipykernel) & Notebooks exécutés et exportés en HTML\\
+NumPy, pandas & Calcul numérique, implémentations « sans sklearn »\\
+Matplotlib, seaborn & Visualisations\\
+scikit-learn 1.9 & Modèles de référence, prétraitement, métriques\\
+SciPy & Test de Student (TD 2)\\
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+
+\section{Jeux de données}
+\begin{table}[H]\centering\small
+\caption{Jeux de données des travaux pratiques}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccl}\toprule
+\textbf{Jeu} & \textbf{Exemples} & \textbf{Variables} & \textbf{Classes}\\\midrule
+Iris (scikit-learn) & 150 & 4 & 3 (50 / 50 / 50)\\
+Pima Indians Diabetes (Kaggle) & 768 & 8 & 2 (500 sains / 268 diabétiques)\\
+Breast Cancer Wisconsin (Kaggle) & 569 & 30 & 2 (357 bénignes / 212 malignes)\\
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+
+% ================================================================== Chapitre 2 : TD1
+\chapter{TD 1 : régression linéaire par la méthode des moindres carrés}
+
+\section{Objectif et rappel théorique}
+On cherche la dépendance $y = ax + b$ qui minimise la somme des carrés des résidus
+$S(a,b) = \sum_i (y_i - a x_i - b)^2$. En annulant les dérivées partielles, on obtient le système
+d'équations normales :
+\[
+\begin{cases} a\sum x_i^2 + b\sum x_i = \sum x_i y_i \\[2pt] a\sum x_i + b\,n = \sum y_i \end{cases}
+\qquad\Longrightarrow\qquad
+a = \frac{n\sum x_iy_i - \sum x_i\sum y_i}{n\sum x_i^2 - (\sum x_i)^2},\quad b = \frac{\sum y_i - a\sum x_i}{n}.
+\]
+La qualité de l'ajustement est mesurée par $R^2 = 1 - \sum(y_i - \hat y_i)^2 / \sum(y_i - \bar y)^2$.
+
+\section{Application principale}
+\capture{td1_regression_mmc/captures/02_tableau_principal.png}{TD 1 : tableau des paramètres du calcul (application principale)}{0.7}
+\capture{td1_regression_mmc/captures/03_coefficients_principal.png}{TD 1 : système d'équations normales et coefficients $a$, $b$}{0.85}
+\capture{td1_regression_mmc/captures/04_graphe_principal.png}{TD 1 : graphique de la dépendance et résidus}{0.75}
+\begin{resultat}
+$\sum x = 12$, $\sum y = 10{,}33$, $\sum x^2 = 60$, $\sum xy = 167{,}75$, $n = 8$ :
+\quad $60a + 12b = 167{,}75$ et $12a + 8b = 10{,}33$ \quad$\Rightarrow$\quad
+$\boxed{y = 3{,}6251\,x - 4{,}1464}$, \ $R^2 = 0{,}9997$.\\
+Exemple d'application : pour $x = 6$, $\hat y = 17{,}60$. Les coefficients sont identiques à ceux de
+\texttt{numpy.polyfit}.
+\end{resultat}
+
+\section{Exercice 1 : production par travailleur et chiffre d'affaires}
+Le tableau de l'énoncé ne contient que 12 magasins (et non 20) : le calcul porte sur ces 12 mesures.
+\capture{td1_regression_mmc/captures/07_coefficients_ex1.png}{TD 1, exercice 1 : résolution du système}{0.85}
+\capture{td1_regression_mmc/captures/08_graphe_ex1.png}{TD 1, exercice 1 : droite des moindres carrés}{0.75}
+\begin{resultat}
+$21\,779a + 457b = 3\,882{,}2$ et $457a + 12b = 88{,}2$ $\Rightarrow$ $\boxed{y = 0{,}1196\,x + 2{,}7951}$,
+$R^2 = 0{,}920$. Chaque millier de roubles de chiffre d'affaires ajoute environ 0,12 millier de roubles de
+production par travailleur.
+\end{resultat}
+
+\section{Exercice 2 : salaire mensuel et démissions}
+\capture{td1_regression_mmc/captures/10_coefficients_ex2.png}{TD 1, exercice 2 : résolution du système}{0.85}
+\capture{td1_regression_mmc/captures/11_graphe_ex2.png}{TD 1, exercice 2 : démissions en fonction du salaire}{0.75}
+\begin{resultat}
+$225\,000a + 1\,000b = 24\,750$ et $1\,000a + 5b = 150$ $\Rightarrow$ $\boxed{y = -0{,}21\,x + 72}$,
+$R^2 = 0{,}817$. Une hausse de 100 unités de salaire réduit les démissions d'environ 21 par an ; la courbure des
+points suggère qu'un modèle non linéaire serait plus adapté.
+\end{resultat}
+
+\begin{table}[H]\centering\small\caption{TD 1 : synthèse des trois régressions}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccc}\toprule
+\textbf{Jeu} & $n$ & $a$ & $b$ & $R^2$\\\midrule
+Application principale & 8 & 3,6251 & $-4{,}1464$ & 0,9997\\
+Exercice 1 (magasins) & 12 & 0,1196 & 2,7951 & 0,9199\\
+Exercice 2 (salaires) & 5 & $-0{,}2100$ & 72,0000 & 0,8167\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+
+% ================================================================== Chapitre 3 : TD2
+\chapter{TD 2 : régression linéaire et coefficient de corrélation}
+
+\section{Rappel théorique}
+Avec les moyennes $\overline{X}$, $\overline{Y}$, $\overline{XY}$, $\overline{X^2}$, $\overline{Y^2}$ :
+\[
+a = \frac{\mathrm{Cov}(X;Y)}{V(X)} = \frac{\overline{XY} - \overline{X}\,\overline{Y}}{\overline{X^2} - \overline{X}^2},
+\qquad b = \overline{Y} - a\,\overline{X},
+\qquad r = \frac{\mathrm{Cov}(X;Y)}{\sigma(X)\,\sigma(Y)}.
+\]
+Ces formules s'obtiennent en divisant par $n$ le système des moindres carrés : les deux méthodes sont
+équivalentes. Le coefficient $r\in[-1,1]$ ajoute une mesure de la force et du sens de la liaison, et la droite
+passe toujours par le point moyen $(\overline{X}, \overline{Y})$.
+
+\section{Application principale}
+\capture{td2_regression_correlation/captures/02_tableau_principal.png}{TD 2 : tableau des paramètres avec sommes et moyennes}{0.75}
+\capture{td2_regression_correlation/captures/03_calculs_principal.png}{TD 2 : variances, covariance, coefficients et corrélation}{0.85}
+\capture{td2_regression_correlation/captures/05_graphe_principal.png}{TD 2 : droite de régression et point moyen}{0.75}
+\begin{resultat}
+$V(X) = 5{,}25$, $V(Y) = 69{,}016$, $\mathrm{Cov}(X;Y) = 19{,}032$ $\Rightarrow$ $a = 3{,}6251$, $b = -4{,}1464$,
+$r = 0{,}9998$ : liaison très forte et positive, coefficients identiques au TD 1.
+\end{resultat}
+
+\section{Exercices 1 et 2}
+\capture{td2_regression_correlation/captures/07_calculs_ex1.png}{TD 2, exercice 1 : calculs par la corrélation et vérification du système}{0.85}
+\capture{td2_regression_correlation/captures/11_graphe_ex2.png}{TD 2, exercice 2 : liaison négative salaire / démissions}{0.75}
+
+\section{Significativité des corrélations}
+La statistique $t = |r|\sqrt{n-2}/\sqrt{1-r^2}$ suit une loi de Student à $n-2$ degrés de liberté.
+\capture{td2_regression_correlation/captures/12_synthese.png}{TD 2 : synthèse et test de Student au seuil de 5\,\%}{1.0}
+\begin{table}[H]\centering\small\caption{TD 2 : coefficients et corrélations}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule
+\textbf{Jeu} & $V(X)$ & $\mathrm{Cov}$ & $a$ & $b$ & $r$ & $t$ & $t_{0,975}$\\\midrule
+Principal & 5,25 & 19,03 & 3,6251 & $-4{,}1464$ & 0,9998 & 132,9 & 2,45\\
+Exercice 1 & 364,58 & 43,60 & 0,1196 & 2,7951 & 0,9591 & 10,72 & 2,23\\
+Exercice 2 & 5\,000 & $-1\,050$ & $-0{,}21$ & 72 & $-0{,}9037$ & 3,66 & 3,18\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+Les trois liaisons sont significatives. L'exercice 2 a une corrélation négative ($r = -0{,}90$) mais, avec
+seulement 5 entreprises, il est juste au-dessus du seuil critique. Une corrélation forte ne prouve ni une
+causalité ni l'absence de courbure.
+
+% ================================================================== Chapitre 4 : TP1
+\chapter{TP 1 : classification des fleurs d'iris (KNN et SVM)}
+
+\section{Problème et méthodes}
+Un botaniste veut prédire l'espèce d'un iris (\emph{setosa}, \emph{versicolor}, \emph{virginica}) à partir de
+4 mesures en cm. Deux algorithmes sont demandés :
+\begin{itemize}
+  \item \textbf{KNN} (scikit-learn) : vote majoritaire des $k$ plus proches voisins en distance euclidienne ;
+  \item \textbf{SVM linéaire sans scikit-learn} : minimisation de
+        $\frac{\lambda}{2}\lVert w\rVert^2 + \frac1n\sum_i\max(0, 1 - y_i(w\cdot x_i + b))$ par descente de
+        sous-gradient, étendue à 3 classes.
+\end{itemize}
+
+\section{Exploration et prétraitement}
+150 fleurs, 4 variables, aucune valeur manquante, classes équilibrées (50 par espèce). Les variables sont
+standardisées (\texttt{StandardScaler} ajusté sur l'entraînement) ; découpage stratifié 112 / 38.
+\capture{tp1_classification_iris/captures/03_chargement.png}{TP 1 : chargement de \texttt{load\_iris} (clés, caractéristiques, classes)}{0.9}
+\capture{tp1_classification_iris/captures/06_scatter.png}{TP 1 : nuages de points colorés par espèce (pyplot.scatter)}{0.95}
+\capture{tp1_classification_iris/captures/08_boxplots.png}{TP 1 : influence de chaque attribut sur l'espèce}{0.95}
+Les pétales séparent très bien les espèces : \emph{setosa} est isolée ; \emph{versicolor} et \emph{virginica} se
+chevauchent légèrement. La largeur des sépales est l'attribut le moins discriminant.
+
+\section{KNN avec scikit-learn}
+\capture{tp1_classification_iris/captures/10_choix_k.png}{TP 1 : choix de $k$ par validation croisée sur l'entraînement}{0.75}
+\capture{tp1_classification_iris/captures/11_knn_resultats.png}{TP 1 : résultats du KNN ($k = 6$)}{0.85}
+Le KNN ($k = 6$) obtient 94,7\,\% sur le test et 95,5\,\% en validation croisée. La fleur $[5;\ 2{,}9;\ 1;\ 0{,}2]$
+est prédite \emph{setosa}.
+
+\section{SVM implémenté sans scikit-learn}
+\capture{tp1_classification_iris/captures/13_svm_code.png}{TP 1 : code NumPy du SVM linéaire (sous-gradient) et des stratégies multiclasses}{0.95}
+\capture{tp1_classification_iris/captures/14a_svm_strategies.png}{TP 1 : un-contre-tous contre un-contre-un}{0.95}
+La stratégie un-contre-tous plafonne à 91,2\,\% : \emph{versicolor} est située entre les deux autres espèces et
+n'est pas linéairement séparable du reste. La stratégie \textbf{un-contre-un} (celle de \texttt{SVC}) atteint
+96,5\,\% et est retenue.
+\capture{tp1_classification_iris/captures/15_svm_convergence.png}{TP 1 : convergence de la descente de sous-gradient}{0.7}
+\capture{tp1_classification_iris/captures/16_confusion.png}{TP 1 : matrices de confusion KNN et SVM}{0.85}
+
+\section{Comparaison et approches bonus}
+\begin{table}[H]\centering\small\caption{TP 1 : comparaison KNN / SVM (validation croisée 5 plis × 5 répétitions)}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccc}\toprule
+\textbf{Modèle} & \textbf{Test} & \textbf{CV moy.} & \textbf{Écart-type} & \textbf{Fit (ms)} & \textbf{Prédiction (ms)}\\\midrule
+KNN ($k=6$, sklearn) & 0,947 & 0,955 & 0,040 & ≈ 1 & ≈ 1,5\\
+SVM linéaire (NumPy) & 1,000 & 0,963 & 0,037 & ≈ 180 & ≈ 0,3\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\capture{tp1_classification_iris/captures/19_bonus_tableau.png}{TP 1 (bonus) : étude comparative de neuf modèles}{0.95}
+\capture{tp1_classification_iris/captures/20_arbre.png}{TP 1 (bonus) : arbre de décision de profondeur 3}{0.95}
+\begin{resultat}
+Tous les modèles dépassent 94\,\% en validation croisée. Notre SVM NumPy (96,3\,\%) est au niveau du
+\texttt{SVC} linéaire de scikit-learn (96,7\,\%), ce qui valide l'implémentation. Le KNN n'a quasiment pas de
+coût d'apprentissage, mais chaque prédiction demande de calculer des distances ; le SVM coûte plus à
+l'apprentissage et prédit avec un simple produit scalaire.
+\end{resultat}
+
+% ================================================================== Chapitre 5 : TP2
+\chapter{TP 2 : prédiction du diabète (KNN, SVM et forêt aléatoire)}
+
+\section{Problème et méthodes}
+Le jeu Pima (768 patientes, 8 attributs, 500 saines / 268 diabétiques) sert à prédire \texttt{Outcome}.
+Le KNN utilise scikit-learn ; le \textbf{SVM} et la \textbf{forêt aléatoire} sont écrits avec NumPy. La forêt combine
+des arbres CART (critère de Gini) appris sur des échantillons \emph{bootstrap}, chaque nœud tirant au hasard
+$\sqrt{d}$ variables candidates ; la prédiction est la moyenne des votes.
+
+\section{Exploration et prétraitement}
+\capture{tp2_diabete_knn_svm_rf/captures/06_zeros.png}{TP 2 : zéros physiologiquement impossibles (valeurs manquantes déguisées)}{0.85}
+Les zéros de \texttt{Glucose}, \texttt{BloodPressure}, \texttt{SkinThickness} (29,6\,\%), \texttt{Insulin}
+(48,7\,\%) et \texttt{BMI} sont remplacés par \texttt{NaN}, puis par la médiane de l'entraînement ; les variables
+sont ensuite standardisées.
+\capture{tp2_diabete_knn_svm_rf/captures/07_histogrammes.png}{TP 2 : distribution des attributs selon le diagnostic}{1.0}
+\capture{tp2_diabete_knn_svm_rf/captures/09_correlation.png}{TP 2 : matrice de corrélation}{0.75}
+Le glucose est l'attribut le plus corrélé au diabète (≈ 0,49), suivi de l'IMC, de l'âge et des grossesses ; les
+classes se chevauchent fortement.
+
+\section{Mise en œuvre}
+\capture{tp2_diabete_knn_svm_rf/captures/11_knn.png}{TP 2 : KNN, choix de $k = 13$ et résultats}{0.85}
+\capture{tp2_diabete_knn_svm_rf/captures/14_svm_resultats.png}{TP 2 : SVM NumPy, convergence et poids des variables}{0.95}
+\capture{tp2_diabete_knn_svm_rf/captures/15_rf_code.png}{TP 2 : code de l'arbre CART et de la forêt aléatoire (NumPy)}{0.95}
+\capture{tp2_diabete_knn_svm_rf/captures/16_rf_cv.png}{TP 2 : choix de la profondeur maximale (retenue : 5)}{0.8}
+\capture{tp2_diabete_knn_svm_rf/captures/18_rf_importance.png}{TP 2 : variables les plus utilisées par la forêt}{0.7}
+
+\section{Comparaison}
+\begin{table}[H]\centering\small\caption{TP 2 : métriques sur le jeu de test (154 patientes) et validation croisée à 10 plis}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule
+\textbf{Modèle} & \textbf{Exact.} & \textbf{Préc.} & \textbf{Rappel} & \textbf{F1} & \textbf{Fit} & \textbf{Prédiction} & \textbf{CV10}\\\midrule
+KNN ($k=13$, sklearn) & 0,714 & 0,609 & 0,519 & 0,560 & ≈ 1,5 ms & ≈ 2 ms & 0,768\\
+SVM linéaire (NumPy) & 0,708 & 0,605 & 0,481 & 0,536 & ≈ 100 ms & ≈ 0,05 ms & 0,770\\
+Forêt aléatoire (NumPy) & 0,727 & 0,636 & 0,519 & 0,571 & ≈ 0,2 s & ≈ 10 ms & 0,755\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\capture{tp2_diabete_knn_svm_rf/captures/21_confusions.png}{TP 2 : matrices de confusion des trois modèles}{1.0}
+\capture{tp2_diabete_knn_svm_rf/captures/19_verification_sklearn.png}{TP 2 : vérification avec \texttt{LinearSVC} et \texttt{RandomForestClassifier}}{0.85}
+\begin{resultat}
+Les trois approches se valent (76 à 77\,\% en validation croisée, écarts inférieurs à l'écart-type entre plis).
+Le SVM est le plus rapide en prédiction, le KNN en apprentissage ; la forêt écrite en Python pur est la plus
+lente. Nos implémentations retrouvent les scores de scikit-learn (0,708 pour \texttt{LinearSVC}, 0,740 pour
+\texttt{RandomForestClassifier}). Le rappel des diabétiques (≈ 0,5) est le point faible : la variante pondérée
+du SVM améliore le F1 en validation croisée (0,65 $\to$ 0,68).
+\end{resultat}
+
+% ================================================================== Chapitre 6 : TP3
+\chapter{TP 3 : diagnostic des tumeurs du sein}
+
+\section{Problème et méthodes}
+Il faut prédire si une tumeur est maligne (M) ou bénigne (B) à partir de 30 caractéristiques de noyaux cellulaires
+(569 patientes). Méthodes : \textbf{régression logistique} ($P(y=1|x) = \sigma(w\cdot x + b)$), \textbf{KNN} et
+\textbf{SVM linéaire sans scikit-learn}. Le rappel de la classe maligne est la métrique la plus critique.
+
+\section{Prétraitement demandé}
+\capture{tp3_diagnostic_cancer_sein/captures/06_isnull.png}{TP 3 : \texttt{.isnull().sum()}, seule \texttt{Unnamed: 32} est vide}{0.8}
+\capture{tp3_diagnostic_cancer_sein/captures/07_drop.png}{TP 3 : suppression de \texttt{id} et \texttt{Unnamed: 32}}{0.8}
+\capture{tp3_diagnostic_cancer_sein/captures/08_labelencoder.png}{TP 3 : encodage du diagnostic avec \texttt{LabelEncoder} (B = 0, M = 1)}{0.8}
+\capture{tp3_diagnostic_cancer_sein/captures/09_distributions.png}{TP 3 : distributions des caractéristiques « mean » selon le diagnostic}{1.0}
+\capture{tp3_diagnostic_cancer_sein/captures/13_scaler.png}{TP 3 : découpage 455 / 114 et normalisation \texttt{StandardScaler}}{0.85}
+
+\section{Régression logistique}
+\capture{tp3_diagnostic_cancer_sein/captures/14_logreg.png}{TP 3 : score de précision et rapport de classification de la régression logistique}{0.85}
+\capture{tp3_diagnostic_cancer_sein/captures/15_logreg_confusion_roc.png}{TP 3 : matrice de confusion et courbe ROC (AUC = 0,996)}{0.95}
+
+\section{SVM sans scikit-learn}
+\capture{tp3_diagnostic_cancer_sein/captures/19_svm_resultats.png}{TP 3 : résultats et convergence du SVM NumPy}{0.85}
+
+\section{Comparaison}
+\begin{table}[H]\centering\small\caption{TP 3 : comparaison sur le jeu de test (114 patientes) et en validation croisée à 10 plis}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccccccc}\toprule
+\textbf{Modèle} & \textbf{Exact.} & \textbf{Préc.} & \textbf{Rappel} & \textbf{F1} & \textbf{AUC} & \textbf{Fit} & \textbf{Préd.} & \textbf{CV10}\\\midrule
+Régression logistique & 0,965 & 0,975 & 0,929 & 0,951 & 0,996 & ≈ 13 ms & ≈ 0,3 ms & 0,975\\
+KNN ($k=3$) & 0,939 & 0,973 & 0,857 & 0,911 & 0,983 & ≈ 1 ms & ≈ 2 ms & 0,968\\
+SVM linéaire (NumPy) & 0,982 & 1,000 & 0,952 & 0,976 & 0,996 & ≈ 80 ms & ≈ 0,06 ms & 0,977\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\capture{tp3_diagnostic_cancer_sein/captures/22_comparaison_graphes.png}{TP 3 : matrices de confusion et comparaison des scores et des temps}{1.0}
+\begin{resultat}
+Les classes sont presque linéairement séparables : les modèles linéaires dominent. Le SVM NumPy ne fait que deux
+faux négatifs et aucun faux positif sur le test ; la régression logistique fournit en plus des probabilités
+interprétables. Le KNN souffre de la dimension (30 variables très corrélées). Le SVM est le plus long à
+entraîner (descente itérative) mais le plus rapide à prédire.
+\end{resultat}
+
+% ================================================================== Chapitre 7 : TP4
+\chapter{TP 4 : apprentissage non supervisé, k-means et ACP}
+
+\section{Architecture de la solution}
+Mise à l'échelle (MinMax, Standard, Robust) $\to$ réduction de dimension par ACP (8 $\to$ 2 composantes)
+$\to$ k-means ($k = 2$). L'étiquette n'est utilisée qu'après coup : chaque cluster est associé à la classe
+majoritaire de ses membres dans l'entraînement, ce qui permet de calculer une exactitude et une matrice de
+confusion sur le test. On calcule aussi l'indice de Rand ajusté (ARI) et la silhouette.
+
+\section{Mise à l'échelle}
+\capture{tp4_kmeans_acp/captures/08_scalers_boxplot.png}{TP 4 : données brutes et effet des trois scalers}{1.0}
+
+\section{k-means sur les 8 variables}
+\capture{tp4_kmeans_acp/captures/09_kmeans_8d.png}{TP 4 : k-means sur les 8 variables, selon le scaler}{0.95}
+\capture{tp4_kmeans_acp/captures/10_kmeans_8d_confusion.png}{TP 4 : matrices de confusion de k-means (8 variables)}{1.0}
+
+\section{Analyse en composantes principales}
+\capture{tp4_kmeans_acp/captures/12_acp_variance_tableau.png}{TP 4 : valeurs propres et variance expliquée}{0.7}
+\capture{tp4_kmeans_acp/captures/14_acp_cercle.png}{TP 4 : contributions des variables et cercle des corrélations}{1.0}
+CP1 (29,4\,\%) a des contributions positives sur toutes les variables : c'est un axe de gravité clinique globale
+(glucose, pli cutané, IMC, âge). CP2 (18,8\,\%) oppose l'âge et les grossesses à l'IMC, au pli cutané et au
+pedigree. Le premier plan ne garde que 48,2\,\% de la variance ; il faut 5 composantes pour dépasser 80\,\%.
+
+\section{k-means sur les données réduites et comparaison}
+\capture{tp4_kmeans_acp/captures/18_kmeans_acp_plan.png}{TP 4 : clusters trouvés et vraies étiquettes dans le plan CP1--CP2}{1.0}
+\begin{table}[H]\centering\small\caption{TP 4 : k-means sur 8 variables contre ACP (2 CP) + k-means (jeu de test)}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llccccc}\toprule
+\textbf{Scaler} & \textbf{Approche} & \textbf{Exactitude} & \textbf{Rappel diab.} & \textbf{ARI} & \textbf{Silhouette} & \textbf{Var. retenue}\\\midrule
+MinMax & 8D & 0,701 & 0,537 & 0,148 & 0,265 & --\\
+MinMax & ACP + k-means & 0,708 & 0,556 & 0,160 & 0,431 & 57\,\%\\
+Standard & 8D & 0,656 & 0,667 & 0,091 & 0,193 & --\\
+Standard & ACP + k-means & 0,662 & 0,685 & 0,100 & 0,372 & 48\,\%\\
+Robust & 8D & 0,617 & 0,130 & 0,002 & 0,761 & --\\
+Robust & ACP + k-means & 0,617 & 0,130 & 0,002 & 0,792 & 96\,\%\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\begin{resultat}
+Sans étiquette, k-means retrouve des groupes de risque cohérents : ≈ 70\,\% d'accord avec le diagnostic (MinMax),
+et 0,70 en moyenne sur 20 découpages (StandardScaler). L'ACP améliore légèrement l'exactitude, nettement la
+silhouette, et permet de visualiser les groupes ; les temps restent de quelques dizaines de millisecondes. Avec
+\texttt{RobustScaler}, k-means isole seulement ≈ 37 patientes extrêmes : la silhouette est excellente mais la
+partition est inutile, ce qui montre qu'une bonne silhouette ne suffit pas.
+\end{resultat}
+
+% ================================================================== Chapitre 8 : TP5
+\chapter{TP 5 : réseau de neurones artificiel (MLP) pour prédire le diabète}
+
+\section{Méthode}
+Un perceptron multicouche reçoit les 8 variables et produit $P(\text{diabète}\mid x)$. Chaque couche calcule
+$a^{(l)} = f(W^{(l)}a^{(l-1)} + b^{(l)})$ avec $f = \mathrm{ReLU}$ dans les couches cachées et une sigmoïde en
+sortie. La perte est l'entropie croisée binaire, plus une pénalité L2 $\alpha$. La rétropropagation calcule les
+gradients de la sortie vers l'entrée ($\delta^{(L)} = \hat p - y$,
+$\delta^{(l)} = (W^{(l+1)})^\top\delta^{(l+1)}\odot f'(z^{(l)})$), puis l'optimiseur Adam met à jour les poids.
+
+\section{Choix des hyperparamètres et entraînement}
+\capture{tp5_rna_mlp/captures/08_grille.png}{TP 5 : exactitude CV selon l'architecture et $\alpha$ (StandardScaler)}{0.85}
+La régularisation est le réglage décisif : $\alpha = 3$ donne ≈ 79\,\% en validation croisée, contre ≈ 74\,\% sans
+régularisation. Le meilleur $\alpha$ dépend du scaler ; la recherche (\texttt{GridSearchCV}) est donc refaite
+pour chaque scaler.
+\capture{tp5_rna_mlp/captures/09_mlp_8d.png}{TP 5 : MLPClassifier sur 8 variables pour chaque scaler}{1.0}
+\capture{tp5_rna_mlp/captures/10_mlp_8d_confusion.png}{TP 5 : matrices de confusion du MLP (8 variables)}{1.0}
+\capture{tp5_rna_mlp/captures/11_courbes_apprentissage.png}{TP 5 : courbes de perte pendant l'apprentissage}{0.75}
+
+\section{Rétropropagation écrite avec NumPy}
+\capture{tp5_rna_mlp/captures/12_mlp_numpy.png}{TP 5 : MLP 8--16--8--1 avec rétropropagation implémentée à la main}{0.95}
+Le réseau NumPy atteint 72,7\,\% d'exactitude (AUC 0,79), au même niveau que \texttt{MLPClassifier}.
+
+\section{ACP puis MLP sur les données réduites}
+\capture{tp5_rna_mlp/captures/13_acp.png}{TP 5 : variance expliquée, contributions et projection des patientes}{1.0}
+\capture{tp5_rna_mlp/captures/16_frontiere.png}{TP 5 : frontière de décision non linéaire du MLP dans le plan de l'ACP}{0.75}
+
+\section{Comparaison}
+\begin{table}[H]\centering\small\caption{TP 5 : MLP sur 8 variables contre ACP (2 CP) + MLP (jeu de test)}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llcccccc}\toprule
+\textbf{Scaler} & \textbf{Approche} & \textbf{Couches} & $\alpha$ & \textbf{Exact.} & \textbf{Rappel} & \textbf{AUC} & \textbf{Fit}\\\midrule
+MinMax & 8D & (32, 16) & 1 & 0,740 & 0,500 & 0,804 & ≈ 230 ms\\
+MinMax & ACP + MLP & (32, 16) & $10^{-4}$ & 0,727 & 0,574 & 0,790 & ≈ 110 ms\\
+Standard & 8D & (16, 8) & 3 & 0,714 & 0,537 & 0,802 & ≈ 240 ms\\
+Standard & ACP + MLP & (8,) & $10^{-4}$ & 0,708 & 0,556 & 0,775 & ≈ 110 ms\\
+Robust & 8D & (32, 16) & 3 & 0,714 & 0,537 & 0,792 & ≈ 200 ms\\
+Robust & ACP + MLP & (32, 16) & $10^{-4}$ & 0,636 & 0,407 & 0,692 & ≈ 105 ms\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+\capture{tp5_rna_mlp/captures/19_cv10.png}{TP 5 : validation croisée à 10 plis (8 variables, 2 et 5 composantes)}{0.85}
+\begin{resultat}
+Le MLP atteint 77,0\,\% en validation croisée à 10 plis sur les 8 variables. Avec 2 composantes principales,
+il descend à 73,8\,\% (et 75,1\,\% avec 5 composantes) mais s'entraîne environ deux fois plus vite et sa frontière
+de décision se visualise. Avec \texttt{RobustScaler}, les axes de l'ACP décrivent surtout les valeurs extrêmes
+d'insuline et non le diagnostic : une forte variance expliquée n'est pas forcément une information utile.
+\end{resultat}
+
+% ================================================================== Chapitre 9 : synthèse
+\chapter{Synthèse comparative, limites et perspectives}
+
+\section{Tableau récapitulatif}
+\begin{table}[H]\centering\small\caption{Synthèse des meilleurs résultats de chaque travail}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{>{\raggedright}p{2.2cm}>{\raggedright}p{4.2cm}>{\raggedright\arraybackslash}p{7.4cm}}\toprule
+\textbf{Travail} & \textbf{Méthodes} & \textbf{Résultat principal}\\\midrule
+TD 1 & Moindres carrés & $y = 3{,}6251x - 4{,}1464$ ($R^2 = 0{,}9997$) ; ex.\,1 : $y = 0{,}1196x + 2{,}7951$ ; ex.\,2 : $y = -0{,}21x + 72$\\
+TD 2 & Corrélation & Mêmes coefficients ; $r = 0{,}9998$ ; $0{,}9591$ ; $-0{,}9037$, tous significatifs à 5\,\%\\
+TP 1 & KNN, SVM NumPy & SVM un-contre-un : 96,3\,\% en CV ; KNN : 95,5\,\%\\
+TP 2 & KNN, SVM et RF NumPy & 76--77\,\% en CV10 pour les trois modèles\\
+TP 3 & Rég. logistique, KNN, SVM & SVM NumPy : 98,2\,\% (test) ; rég. logistique : AUC 0,996\\
+TP 4 & Scalers, k-means, ACP & ≈ 70\,\% d'accord sans étiquette (MinMax, ACP + k-means)\\
+TP 5 & MLP, rétropropagation, ACP & 77,0\,\% en CV10, AUC ≈ 0,80\\\bottomrule
+\end{tabular}\end{adjustbox}\end{table}
+
+\section{Enseignements}
+\begin{itemize}
+  \item \textbf{Les données comptent plus que l'algorithme.} Sur Iris et sur le cancer du sein, presque
+        séparables, tous les modèles dépassent 94\,\%. Sur le diabète, KNN, SVM, forêt aléatoire et MLP
+        plafonnent tous autour de 77\,\%.
+  \item \textbf{Le prétraitement est déterminant} : traitement des zéros impossibles, mise à l'échelle ajustée
+        sur l'entraînement, choix du scaler (crucial pour k-means et pour la régularisation du MLP).
+  \item \textbf{L'évaluation doit être robuste} : sur de petits jeux de test, une seule erreur change
+        l'exactitude de plusieurs points ; la validation croisée et l'écart-type sont indispensables. En
+        médecine, le rappel de la classe malade compte plus que l'exactitude.
+  \item \textbf{Temps d'exécution} : le KNN déplace le coût vers la prédiction ; le SVM et la régression
+        logistique prédisent quasi instantanément ; les implémentations NumPy itératives sont plus lentes à
+        l'apprentissage que les solveurs optimisés de scikit-learn, avec une précision équivalente.
+\end{itemize}
+
+\section{Limites et perspectives}
+\begin{itemize}
+  \item Améliorer le rappel des diabétiques : pondération des classes, abaissement du seuil, ré-échantillonnage
+        (SMOTE), courbes précision--rappel.
+  \item Remplacer l'imputation par la médiane par une imputation multivariée (KNN, itérative).
+  \item Tester des SVM à noyau (RBF), du \emph{gradient boosting} et des réseaux plus profonds avec un vrai jeu de
+        validation.
+  \item Industrialiser : suivi des expériences (MLflow), conteneurisation (Docker), intégration continue qui
+        réexécute les notebooks, et service d'inférence déployé dans le cloud.
+\end{itemize}
+
+% ------------------------------------------------------------------ Conclusion
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+Ces travaux ont couvert la chaîne complète de l'apprentissage automatique : des calculs à la main de la
+régression linéaire (TD 1 et 2), où moindres carrés et corrélation donnent la même droite, jusqu'au réseau de
+neurones multicouche entraîné par rétropropagation (TP 5). Entre les deux, la classification supervisée (TP 1 à 3)
+a montré l'intérêt et les limites de KNN, SVM, forêts aléatoires et régression logistique, et l'apprentissage non
+supervisé (TP 4) a montré qu'on peut retrouver des groupes de risque sans étiquette, à condition de bien choisir
+la mise à l'échelle.
+
+Écrire soi-même le SVM, la forêt aléatoire et la rétropropagation, puis vérifier que les résultats sont ceux de
+scikit-learn, a permis de comprendre ce que font réellement ces algorithmes. Enfin, la rigueur du protocole
+(prétraitement ajusté sur l'entraînement, validation croisée, métriques adaptées au contexte médical) s'est
+révélée aussi importante que le choix du modèle.
+
+% ------------------------------------------------------------------ Bibliographie
+\chapter*{Bibliographie et références}
+\addcontentsline{toc}{chapter}{Bibliographie et références}
+\begin{enumerate}[label={[\arabic*]}]
+  \item E. K. Haimoudi, \emph{Apprentissage automatique et profond}, cours et énoncés de TD/TP, Master 2,
+        \url{https://sites.google.com/site/haimoudielkhatir/master/cours/apprentissage-automatique-et-profond}.
+  \item T. Hastie, R. Tibshirani, J. Friedman, \emph{The Elements of Statistical Learning}, 2\textsuperscript{e}
+        éd., Springer, 2009.
+  \item C. M. Bishop, \emph{Pattern Recognition and Machine Learning}, Springer, 2006.
+  \item I. Goodfellow, Y. Bengio, A. Courville, \emph{Deep Learning}, MIT Press, 2016.
+  \item A. C. Müller, S. Guido, \emph{Introduction to Machine Learning with Python}, O'Reilly, 2016.
+  \item S. Shalev-Shwartz, Y. Singer, N. Srebro, « Pegasos: Primal Estimated sub-GrAdient SOlver for SVM »,
+        \emph{ICML}, 2007.
+  \item L. Breiman, « Random Forests », \emph{Machine Learning}, 45(1), 5--32, 2001.
+  \item D. P. Kingma, J. Ba, « Adam: A Method for Stochastic Optimization », \emph{ICLR}, 2015.
+  \item F. Pedregosa \emph{et al.}, « Scikit-learn: Machine Learning in Python », \emph{JMLR}, 12, 2825--2830, 2011.
+  \item J. W. Smith \emph{et al.}, « Using the ADAP learning algorithm to forecast the onset of diabetes mellitus »,
+        \emph{Proc. Symp. Computer Applications in Medical Care}, 1988 (jeu Pima Indians Diabetes).
+  \item W. N. Street, W. H. Wolberg, O. L. Mangasarian, « Nuclear feature extraction for breast tumor diagnosis »,
+        \emph{IS\&T/SPIE}, 1993 (jeu Breast Cancer Wisconsin).
+\end{enumerate}
+
+% ------------------------------------------------------------------ Annexes
+\appendix
+\chapter{Organisation des livrables et reproduction}
+\begin{lstlisting}[language={}]
+tds-tps-apprentissage-automatique/
+  data/                          diabetes.csv, breast_cancer_wisconsin.csv
+  td1_regression_mmc/            TD1_Regression_MMC.ipynb (+ .html, captures/)
+  td2_regression_correlation/    TD2_Regression_Correlation.ipynb
+  tp1_classification_iris/       TP1_Classification_Iris_KNN_SVM.ipynb
+  tp2_diabete_knn_svm_rf/        TP2_Diabete_KNN_SVM_RandomForest.ipynb
+  tp3_diagnostic_cancer_sein/    TP3_Diagnostic_Cancer_Sein.ipynb
+  tp4_kmeans_acp/                TP4_KMeans_ACP_Diabete.ipynb
+  tp5_rna_mlp/                   TP5_RNA_MLP_Diabete.ipynb
+  rapport_final/                 ce rapport (PDF, DOCX, source LaTeX)
+  outils/                        génération, exécution et captures des notebooks
+\end{lstlisting}
+Reproduction : \texttt{pip install -r requirements.txt}, puis ouvrir chaque notebook dans Jupyter (Anaconda) et
+exécuter toutes les cellules, ou lancer \texttt{outils/executer.sh}, qui régénère, exécute et exporte tous les
+notebooks.
+
+\chapter{Extraits de code des implémentations sans scikit-learn}
+\section{SVM linéaire (descente de sous-gradient)}
+\begin{lstlisting}
+class SVMLineaireBinaire:
+    def __init__(self, lam=0.01, lr=0.1, n_iter=1000):
+        self.lam, self.lr, self.n_iter = lam, lr, n_iter
+
+    def fit(self, X, y):
+        y = np.where(y > 0, 1.0, -1.0)
+        n, d = X.shape
+        self.w, self.b = np.zeros(d), 0.0
+        for t in range(1, self.n_iter + 1):
+            marge = y * (X @ self.w + self.b)
+            viol = marge < 1        # points mal classés ou dans la marge
+            grad_w = self.lam * self.w - (y[viol, None] * X[viol]).sum(axis=0) / n
+            grad_b = -y[viol].sum() / n
+            pas = self.lr / np.sqrt(t)
+            self.w -= pas * grad_w
+            self.b -= pas * grad_b
+        return self
+\end{lstlisting}
+\section{Recherche vectorisée de la meilleure coupure (arbre CART)}
+\begin{lstlisting}
+ordre = np.argsort(X[:, f], kind="mergesort")
+xs, ys = X[ordre, f], y[ordre]
+n_g = np.arange(1, n)                 # taille du noeud gauche
+n1_g = np.cumsum(ys)[:-1]             # nombre de 1 à gauche
+n1_d, n_d = ys.sum() - n1_g, n - n_g
+imp = (n_g * gini(n1_g, n_g) + n_d * gini(n1_d, n_d)) / n
+\end{lstlisting}
+\section{Rétropropagation du gradient (MLP NumPy)}
+\begin{lstlisting}
+acts, zs = self._avant(X[lot])
+delta = (acts[-1] - y[lot]) / len(lot)          # sigmoïde + entropie croisée
+for l in range(len(self.W) - 1, -1, -1):
+    grad_W = acts[l].T @ delta + self.alpha * self.W[l]
+    grad_b = delta.sum(axis=0)
+    if l > 0:
+        delta = (delta @ self.W[l].T) * (zs[l - 1] > 0)   # dérivée de ReLU
+    self.W[l] -= self.lr * grad_W
+    self.b[l] -= self.lr * grad_b
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,8 @@
+__pycache__/
+.ipynb_checkpoints/
+rapport_final/*.aux
+rapport_final/*.log
+rapport_final/*.lof
+rapport_final/*.lot
+rapport_final/*.out
+rapport_final/*.toc
