@@ -1,0 +1,5 @@
+Spark est un moteur de calcul distribue
+Spark permet de traiter de grands volumes de donnees
+PySpark est l'API Python de Spark
+Spark utilise des RDD et des DataFrame
+Le moteur Spark est rapide et tolerant aux pannes
