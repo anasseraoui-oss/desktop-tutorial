@@ -140,6 +140,18 @@ phase_cluster() {
   esac
   kubectl wait --for=condition=Ready node --all --timeout=180s
   kubectl get nodes -o wide
+  # Juste après la création du cluster, le compte de service "default" peut
+  # ne pas encore exister : on l'attend avant de créer le pod de test.
+  log "Attente du compte de service 'default'"
+  local ready=0 _
+  for _ in $(seq 1 60); do
+    if kubectl get serviceaccount default -n default >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    sleep 2
+  done
+  [ "$ready" -eq 1 ] || die "le compte de service 'default' n'existe toujours pas après 2 minutes"
   log "Test : déploiement d'un pod nginx"
   kubectl delete pod hello-k8s --ignore-not-found --wait=true >/dev/null
   kubectl run hello-k8s --image=nginx:alpine --restart=Never
