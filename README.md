@@ -1,5 +1,7 @@
 # Poste DevOps léger sous Windows
 
+> Dolibarr (ERP pour une boutique) + Claude via MCP : voir [`dolibarr/README.md`](dolibarr/README.md).
+
 Un seul script PowerShell installe et **teste** :
 
 | Outil | Choix léger |

@@ -1,0 +1,54 @@
+# Dolibarr + MariaDB pour une utilisation locale (un seul PC).
+# Les mots de passe viennent du fichier .env généré par linux/dolibarr.sh.
+name: dolibarr
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?manquant}
+      MARIADB_DATABASE: dolidb
+      MARIADB_USER: dolidbuser
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:?manquant}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  web:
+    image: dolibarr/dolibarr:22.0.5
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      DOLI_INSTALL_AUTO: "1"
+      DOLI_PROD: "1"
+      DOLI_INIT_DEMO: "0"
+      DOLI_DB_HOST: mariadb
+      DOLI_DB_NAME: dolidb
+      DOLI_DB_USER: dolidbuser
+      DOLI_DB_PASSWORD: ${MYSQL_PASSWORD:?manquant}
+      DOLI_URL_ROOT: "http://localhost:${DOLIBARR_PORT:-8080}"
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: ${DOLI_ADMIN_PASSWORD:?manquant}
+      DOLI_COMPANY_NAME: ${DOLI_COMPANY_NAME:-Ma Droguerie}
+      DOLI_COMPANY_COUNTRYCODE: MA
+      DOLI_ENABLE_MODULES: Societe,Product,Stock,Commande,Fournisseur,Facture,Banque,TakePos,Api
+      DOLI_INSTANCE_UNIQUE_ID: ${DOLI_INSTANCE_UNIQUE_ID:?manquant}
+      DOLI_CRON: "0"
+    ports:
+      # 127.0.0.1 : accessible seulement depuis ce PC, pas depuis le réseau.
+      - "127.0.0.1:${DOLIBARR_PORT:-8080}:80"
+    volumes:
+      - documents:/var/www/documents
+      - custom:/var/www/html/custom
+
+volumes:
+  db:
+  documents:
+  custom:

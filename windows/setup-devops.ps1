@@ -88,7 +88,8 @@ function Invoke-Wsl {
     param([string[]]$Arguments, [switch]$Root, [string]$What = 'Commande WSL')
     $prefix = @('-d', $Distro)
     if ($Root) { $prefix += @('-u', 'root') }
-    Invoke-Native -File 'wsl.exe' -Arguments ($prefix + @('--') + $Arguments) -What $What
+    # --exec : pas de shell intermédiaire, les chemins avec espaces restent intacts.
+    Invoke-Native -File 'wsl.exe' -Arguments ($prefix + @('--exec') + $Arguments) -What $What
 }
 
 function Test-WslInstalled {
@@ -209,7 +210,7 @@ if (-not ((Get-WslDistros) -contains $Distro)) {
     throw "$Distro n'est pas installée. Lance le script sans -TestOnly."
 }
 
-$LinuxUser = ((& wsl.exe -d $Distro -- whoami) | Out-String).Trim()
+$LinuxUser = ((& wsl.exe -d $Distro --exec whoami) | Out-String).Trim()
 if (-not $LinuxUser -or $LinuxUser -eq 'root') {
     throw "L'utilisateur par défaut de $Distro est '$LinuxUser'. Ouvre Ubuntu une fois pour créer ton utilisateur, puis relance."
 }
@@ -227,7 +228,7 @@ if ($localSh -and (Test-Path $localSh)) {
 # Fins de ligne Linux (LF) et UTF-8 sans BOM, sinon bash échoue.
 $shContent = $shContent -replace "`r`n", "`n"
 [IO.File]::WriteAllText($tmpSh, $shContent, (New-Object System.Text.UTF8Encoding $false))
-$wslSh = ((& wsl.exe -d $Distro -- wslpath -a ($tmpSh -replace '\\', '/')) | Out-String).Trim()
+$wslSh = ((& wsl.exe -d $Distro --exec wslpath -a ($tmpSh -replace '\\', '/')) | Out-String).Trim()
 
 # ---------------------------------------------------------------------------
 # 3. Docker Engine dans WSL
@@ -245,7 +246,7 @@ Invoke-Wsl -Root -Arguments @('bash', $wslSh, 'start-docker') -What 'Démarrage 
 # 4. Test Docker
 # ---------------------------------------------------------------------------
 Write-Step '4/6 Test de Docker'
-$hello = (& wsl.exe -d $Distro -- docker run --rm hello-world 2>&1 | Out-String)
+$hello = (& wsl.exe -d $Distro --exec docker run --rm hello-world 2>&1 | Out-String)
 if ($LASTEXITCODE -eq 0 -and $hello -match 'Hello from Docker!') {
     Write-Ok 'docker run hello-world fonctionne'
     $Results['Docker'] = 'OK (hello-world)'
